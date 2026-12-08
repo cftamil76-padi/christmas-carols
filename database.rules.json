@@ -1,0 +1,109 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "catalog": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid === 'r0OppsRbMOV8NvZX10jPw01yDSp1' || auth.uid === 'YOW3uVOJd8RADOzZd8tg06RJA083' || auth.uid === 'hCt77z9TCCYkQS2YYvEI7d6WU103' || auth.uid === 'DbbExgt0AvgKG1qQTp60jljKY2C3')",
+      "library": {
+        "$song": {
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "english": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "key": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "lyrics": {
+            ".validate": "newData.isString() && newData.val().length <= 50000"
+          },
+          "$other": {
+            ".validate": false
+          },
+          ".validate": "newData.hasChildren([\"title\", \"english\", \"key\", \"lyrics\"])"
+        }
+      },
+      "collections": {
+        "$collection": {
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "subtitle": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "index": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "welcome": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "color": {
+            ".validate": "newData.isString() && newData.val().length <= 7"
+          },
+          "order": {
+            ".validate": "newData.isString() && newData.val().length <= 50000"
+          },
+          "$other": {
+            ".validate": false
+          },
+          ".validate": "newData.hasChildren([\"name\", \"title\", \"subtitle\", \"index\", \"welcome\", \"color\", \"order\"])"
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "session": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid === 'r0OppsRbMOV8NvZX10jPw01yDSp1' || auth.uid === 'YOW3uVOJd8RADOzZd8tg06RJA083' || auth.uid === 'hCt77z9TCCYkQS2YYvEI7d6WU103' || auth.uid === 'DbbExgt0AvgKG1qQTp60jljKY2C3') && newData.exists() && newData.child('controller').val() === auth.uid && (data.child('controller').val() === auth.uid || (!data.exists() && newData.child('song').val() === '') || (newData.child('song').val() === data.child('song').val() && newData.child('collection').val() === data.child('collection').val() && newData.child('arrangement').val() === data.child('arrangement').val()))",
+      ".validate": "newData.hasChildren(['collection','song','controller','updated'])",
+      "collection": {
+        ".validate": "newData.isString() && (newData.val() === 'christmas' || root.child('catalog/collections').child(newData.val()).exists())"
+      },
+      "song": {
+        ".validate": "newData.isString() && (newData.val() === '' || root.child('catalog/library').child(newData.val()).exists())"
+      },
+      "controller": {
+        ".validate": "newData.val() === auth.uid"
+      },
+      "updated": {
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      },
+      "arrangement": {
+        ".validate": "newData.isString() && newData.val().length <= 50000"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "attendance": {
+      ".read": "auth != null && (auth.uid === 'r0OppsRbMOV8NvZX10jPw01yDSp1' || auth.uid === 'YOW3uVOJd8RADOzZd8tg06RJA083' || auth.uid === 'hCt77z9TCCYkQS2YYvEI7d6WU103' || auth.uid === 'DbbExgt0AvgKG1qQTp60jljKY2C3')",
+      "$uid": {
+        "$session": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['song','visible','following','updated'])",
+          "song": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "visible": {
+            ".validate": "newData.isBoolean()"
+          },
+          "following": {
+            ".validate": "newData.isBoolean()"
+          },
+          "updated": {
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}
