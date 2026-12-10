@@ -1,1 +1,19 @@
-const C='carols-v8-2-0';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./songs.json','./app.js?v=8.2.0','./qr.png','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']))));self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('carols-')&&k!==C).map(k=>caches.delete(k))))])));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.open(C).then(async c=>{let hit=await c.match(e.request);if(hit)return hit;try{let r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}catch{return e.request.mode==='navigate'?(await c.match('./index.html')):Response.error()}}))});
+'use strict';
+const C='carols-v8-2-1';
+// One complete shell per release. Never mix network HTML with an older cached script.
+const SHELL=['./','./index.html','./songs.json','./app.js?v=8.2.1','./qr.png','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(C).then(cache=>cache.addAll(SHELL))));
+self.addEventListener('message',event=>{if(event.data==='ACTIVATE')self.skipWaiting()});
+self.addEventListener('activate',event=>event.waitUntil(Promise.all([
+ self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('carols-')&&key!==C).map(key=>caches.delete(key))))
+])));
+self.addEventListener('fetch',event=>{
+ const url=new URL(event.request.url);
+ if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
+ event.respondWith(caches.open(C).then(async cache=>{
+  if(event.request.mode==='navigate')return (await cache.match('./index.html'))||fetch(event.request);
+  const hit=await cache.match(event.request);if(hit)return hit;
+  // Missing optional assets should not poison the coherent cached shell.
+  try{return await fetch(event.request)}catch{return Response.error()}
+ }));
+});
