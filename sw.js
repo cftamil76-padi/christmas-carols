@@ -1,5 +1,5 @@
 'use strict';
-const C='carols-v8-2-3-logo2';
+const C='carols-v8-2-3-final-ui1';
 const SHELL=['./','./index.html','./v822.js','./v822.css','./songs.json','./app.js?v=8.2.3','./church-logo.svg','./qr.png','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(C);await cache.addAll(SHELL.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('carols-')&&key!==C)await caches.delete(key);await self.clients.claim();})()));
