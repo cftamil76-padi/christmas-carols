@@ -1,6 +1,6 @@
 'use strict';
-const C='carols-v8-2-4-r3';
-const SHELL=['./index.html','./v822.js?v=8.2.4-r3','./v822.css?v=8.2.4-r3','./songs.json','./app.js?v=8.2.4-r3','./church-logo.svg','./qr.png','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const C='carols-v8-2-4-r4';
+const SHELL=['./index.html','./v822.js?v=8.2.4-r4','./v822.css?v=8.2.4-r4','./songs.json','./app.js?v=8.2.4-r4','./church-logo.svg','./qr.png','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(SHELL.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
