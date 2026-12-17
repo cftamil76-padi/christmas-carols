@@ -1,18 +1,10 @@
 'use strict';
-const C='carols-v8-2-3-final-ui1';
-const SHELL=['./','./index.html','./v822.js','./v822.css','./songs.json','./app.js?v=8.2.3','./church-logo.svg','./qr.png','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(C);await cache.addAll(SHELL.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting();})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('carols-')&&key!==C)await caches.delete(key);await self.clients.claim();})()));
-self.addEventListener('message',event=>{if(event.data==='ACTIVATE')self.skipWaiting();});
-self.addEventListener('fetch',event=>{
- const url=new URL(event.request.url);
- if(event.request.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
- event.respondWith((async()=>{
-  try{
-   const cache=await caches.open(C);
-   const hit=await cache.match(event.request.mode==='navigate'?new URL('index.html',self.registration.scope).href:event.request);
-   if(hit)return hit;
-  }catch(e){console.warn('Songbook cache unavailable',e);}
-  try{return await fetch(event.request);}catch(e){return new Response('Songbook unavailable offline. Reconnect and reload.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
- })());
+const C='carols-v8-2-4-r2';
+const SHELL=['./index.html','./v822.js?v=8.2.4-r2','./v822.css?v=8.2.4-r2','./songs.json','./app.js?v=8.2.4-r2','./church-logo.svg','./qr.png','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(SHELL.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.href.startsWith(self.registration.scope))return;
+ e.respondWith((async()=>{const c=await caches.open(C);const key=e.request.mode==='navigate'?new URL('index.html',self.registration.scope).href:e.request;const hit=await c.match(key);if(hit&&!(e.request.mode==='navigate'&&u.searchParams.has('repair')))return hit;try{return await fetch(e.request)}catch{return new Response('Reconnect and reload.',{status:503})}})());
 });
