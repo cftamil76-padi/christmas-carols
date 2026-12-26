@@ -43,3 +43,31 @@ body.pulpit{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-directi
 .pulpit .fixed-controls #returnLive{font-size:13px;min-height:44px;text-align:center}
 .pulpit #liveSongLabel{overflow-wrap:anywhere;font-size:12px}
 .pulpit #indexLive{text-align:center}
+
+/* V0.3 shared service queue and library editing */
+.library-tabs{display:flex;gap:5px;flex:none}.library-tabs button{flex:1;text-align:center}
+.library-pane{display:flex;flex:1;min-height:0;flex-direction:column;gap:6px;overflow:hidden}
+.library-pane .songlist{flex:1;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
+.queue-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px}.queue-toolbar small{font-size:12px}
+.queue-entry{display:flex;flex-direction:column;min-width:0;flex:none;border:1px solid #536b5f;border-radius:8px;background:#213e33;overflow:hidden}
+.queue-entry.selected{border-color:#e5bc65}.queue-entry.on-air{border-left:4px solid #5ee09a}
+.queue-open{border:0;border-radius:0;width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;background:transparent}.queue-open span,.queue-open small{display:block;white-space:normal;overflow-wrap:anywhere}
+.queue-actions{display:flex;justify-content:flex-end;gap:4px;padding:0 4px 4px}.queue-actions button{min-width:34px;text-align:center;padding:3px 7px;min-height:32px}
+.empty-queue{color:#b9ccc3;font-size:13px;line-height:1.5;padding:4px}
+#masterDialog,#bibleDialog{padding:16px}#masterDialog h2,#bibleDialog h2{margin:0 0 10px}
+.form-stack{display:grid;gap:9px;margin:9px 0}.form-stack label,dialog>label{display:grid;gap:4px;min-width:0;font-size:13px}
+dialog select{background:#29463b;border:1px solid #668274;color:inherit;padding:8px;border-radius:8px;min-height:40px;width:100%;font:inherit}
+.form-stack textarea{resize:vertical;white-space:pre-wrap}.form-stack label.check-row{display:flex;align-items:center;gap:7px}.check-row input{width:22px;min-height:22px;accent-color:#79e5a1}
+.range-fields label{flex:1;min-width:0}.range-fields input{min-width:0}
+#masterError,#bibleError{color:#ffd98a;overflow-wrap:anywhere;font-size:13px}
+#biblePreview{max-height:38dvh;overflow-y:auto}.bible-reference{font-size:.53em;font-weight:600;color:#d4e6db;margin-bottom:.35em}.bible-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.pulpit .queue-actions button{min-height:44px;min-width:44px}.pulpit .library .control-row button{min-height:44px}
+.pulpit .library-tabs button{min-height:44px}.pulpit .queue-entry{flex:none}
+@media(max-width:850px){body.desktop{height:auto;min-height:100dvh;overflow:auto}.desktop main{overflow:visible}.desktop .layout{height:auto;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto}.desktop .library{min-height:300px;max-height:60dvh}.desktop .verses{min-height:380px;max-height:65dvh}.desktop .monitors{min-height:400px}.desktop .monitor{min-height:150px}}
+
+header img{width:26px!important;height:26px!important;flex:none}
+.library-tabs{flex-wrap:wrap}.library-tabs button{font-size:12px;min-width:0}
+#smartLanguage{width:100%;background:#29463b;color:inherit;border:1px solid #668274;padding:8px;border-radius:8px}
+#smartResults{min-height:0;overflow:auto}.screen{--ratio:1.333333}.desktop .monitor .screen{width:min(100%,calc((100cqh - 40px)*var(--ratio)));aspect-ratio:var(--ratio)}
+.screen .media-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+body.output{background:#000}.output .projection{margin:auto;max-width:100vw;max-height:100dvh}
