@@ -26,4 +26,4 @@ export function queueChange(s,a){
  const removePending=!!s.queuedServiceEntry&&!list.some(x=>x.id===s.queuedServiceEntry);
  return {...s,...(removePending?{queuedSong:null,queuedIndex:-1}:{}),serviceQueue:{order:list.map(x=>x.id),items:Object.fromEntries(list.map(x=>[x.id,x]))},serviceEntry:list.some(x=>x.id===s.serviceEntry)?s.serviceEntry:'',queuedServiceEntry:list.some(x=>x.id===s.queuedServiceEntry)?s.queuedServiceEntry:''};
 }
-export const bibleSong=e=>({id:'bible-'+e.id,title:e.title,key:'',kind:'bible',sections:e.sections});
+export const bibleSong=e=>({id:'bible-'+e.id,title:e.title,key:'',kind:'bible',sections:e.sections,...(e.displaySlides?{displaySlides:e.displaySlides}:{})});

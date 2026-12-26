@@ -1,9 +1,9 @@
-import {queueChange} from './service.mjs?v=3.1';
+import {queueChange} from './service.mjs?v=3.2';
 export const empty={revision:0,songId:'',title:'',key:'',current:-1,next:-1,sections:[],source:'',blank:false};
 export const screenMode=s=>s.screenMode||(s.blank?'blank':'live');
 export const included=(song,i)=>Number.isInteger(i)&&i>=0&&i<(song?.sections?.length||0)&&song.included?.[i]!==false;
 export function step(song,i,dir=1){for(let j=i+dir;j>=0&&j<(song?.sections?.length||0);j+=dir)if(included(song,j))return j;return -1}
-export const liveSong=s=>({id:s.songId,title:s.title,key:s.key,kind:s.kind||'song',sections:s.sections||[],included:s.included||[],...(s.masterVersion?{masterVersion:s.masterVersion}:{})});
+export const liveSong=s=>({id:s.songId,title:s.title,key:s.key,kind:s.kind||'song',sections:s.sections||[],...(s.displaySlides?{displaySlides:s.displaySlides}:{}),included:s.included||[],...(s.masterVersion?{masterVersion:s.masterVersion}:{})});
 // Exact content derived from the shared catalog; a fingerprint keeps state small.
 export function masterVersion(song){const text=JSON.stringify([song.title,song.key,song.sections]);let a=2166136261,b=5381;for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c;}return text.length+':'+(a>>>0).toString(16)+':'+(b>>>0).toString(16)}
 export function withMaster(song){return {...song,masterVersion:masterVersion(song)}}
@@ -38,9 +38,9 @@ export function reduce(old,action){const s=old||empty;let n={...s};const {type,i
 if(type.startsWith('service-')){n=queueChange(s,action);if(!n)return;}
 else if(type==='queue'||type==='present'){
  if(!song||!Array.isArray(song.sections)||!included(song,index))return;
- if(type==='queue'&&(s.songId!==song.id||s.current<0||(action.entryId&&action.entryId!==s.serviceEntry))){n.queuedSong=song;n.queuedIndex=index;n.queuedServiceEntry=action.entryId||'';}
+ if(type==='queue'&&(s.songId!==song.id||s.current<0||(action.entryId&&action.entryId!==s.serviceEntry)||JSON.stringify(song.sections)!==JSON.stringify(s.sections))){n.queuedSong=song;n.queuedIndex=index;n.queuedServiceEntry=action.entryId||'';}
  else if(type==='queue'){n.next=index;n.queuedSong=null;n.queuedIndex=-1;n.queuedServiceEntry='';}
- else {const starting=s.current<0;const screen=starting?'live':screenMode(s);n={...n,songId:song.id,title:song.title,key:song.key||'',kind:song.kind||'song',serviceEntry:action.entryId||(s.songId===song.id?s.serviceEntry||'':''),queuedServiceEntry:'',masterVersion:song.masterVersion||masterVersion(song),sections:song.sections,included:song.sections.map((_,i)=>included(song,i)),current:index,next:step(song,index),queuedSong:null,queuedIndex:-1,screenMode:screen,blank:screen==='blank',presentationSeq:(s.presentationSeq||0)+1};}
+ else {const starting=s.current<0;const screen=starting?'live':screenMode(s);n={...n,songId:song.id,title:song.title,key:song.key||'',kind:song.kind||'song',serviceEntry:action.entryId||(s.songId===song.id?s.serviceEntry||'':''),queuedServiceEntry:'',masterVersion:song.masterVersion||masterVersion(song),sections:song.sections,displaySlides:song.displaySlides||null,included:song.sections.map((_,i)=>included(song,i)),current:index,next:step(song,index),queuedSong:null,queuedIndex:-1,screenMode:screen,blank:screen==='blank',presentationSeq:(s.presentationSeq||0)+1};}
 }
 else if(type==='advance'){if(s.queuedSong)return reduce(s,{type:'present',song:s.queuedSong,index:s.queuedIndex,entryId:s.queuedServiceEntry,source});if(s.next<0)return;return reduce(s,{type:'present',song:liveSong(s),index:s.next,source});}
 else if(type==='previous'){let i=step(liveSong(s),s.current,-1);if(s.current<0||i<0)return;return reduce(s,{type:'present',song:liveSong(s),index:i,source});}
