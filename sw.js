@@ -1,6 +1,6 @@
 'use strict';
-const C='carols-v8-2-4-sync';
-const SHELL=['index.html','v822.js?v=8.2.4-sync','v822.css?v=8.2.4-sync','app.js?v=8.2.4-sync','songs.json','church-logo.svg','qr.png','firebase-config.js?v=8.2.4-sync','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='carols-v8-2-5';
+const SHELL=['index.html','v822.js?v=8.2.5','v822.css?v=8.2.5','app.js?v=8.2.5','songs.json','church-logo.svg','qr.png','firebase-config.js?v=8.2.5','manifest.webmanifest','icon-192.png','icon-512.png'];
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);

@@ -104,7 +104,7 @@ function validateBackup(c){let obj=x=>x&&typeof x==='object'&&!Array.isArray(x),
 $('restoreFile').onchange=async()=>{restoreCandidate=null;try{let f=$('restoreFile').files[0];if(!f||f.size>10000000)throw Error('Choose a backup under 10 MB');let b=JSON.parse(await f.text());if(b.format!=='cf-songbook-backup-1')throw Error('Unknown backup format');restoreCandidate=validateBackup(b.catalog);$('restorePreview').textContent=Object.keys(restoreCandidate.library).length+' songs, '+Object.keys(restoreCandidate.collections).length+' collections. Restoration replaces the library; end broadcast first.'}catch(e){$('restorePreview').textContent=e.message}draw()};
 $('restoreCatalog').onclick=()=>{if(!restoreCandidate||live.song||live.controller!==uid||!restoreCandidate.collections[live.collection])return error('End broadcast and ensure active collection exists in backup.');if(!confirm('Replace the entire library and collections? A backup of the current library will download first.'))return;let candidate=restoreCandidate, baseline=JSON.stringify(catalog);downloadBackup(catalog);action(async()=>{await catalogWrite(old=>JSON.stringify(old)===baseline?candidate:undefined);restoreCandidate=null;$('restorePreview').textContent='Restored';})};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installApp').hidden=false});$('installApp').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('installApp').hidden=true}};
-$('issueReport').onclick=()=>{let t='CF Digital Songbook 8.2.4-sync\nDevice/browser: '+navigator.userAgent+'\nScreen: '+screen.width+' × '+screen.height+'\nOnline: '+navigator.onLine+'\nAuthenticated: '+!!auth?.currentUser+'\nDatabase connected: '+connected+'\nSession ready: '+ready+'\nLast session: '+(lastSession?new Date(lastSession).toISOString():'none')+'\nConnection error: '+(connectionError||'none')+'\nIssue: ';prompt('Copy this report and send it to your songbook administrator.',t)};
+$('issueReport').onclick=()=>{let t='CF Digital Songbook 8.2.5\nDevice/browser: '+navigator.userAgent+'\nScreen: '+screen.width+' × '+screen.height+'\nOnline: '+navigator.onLine+'\nAuthenticated: '+!!auth?.currentUser+'\nDatabase connected: '+connected+'\nSession ready: '+ready+'\nLast session: '+(lastSession?new Date(lastSession).toISOString():'none')+'\nConnection error: '+(connectionError||'none')+'\nIssue: ';prompt('Copy this report and send it to your songbook administrator.',t)};
 if('serviceWorker' in navigator){navigator.serviceWorker.ready.then(reg=>{function offer(){if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker=reg.waiting;$('applyUpdate').hidden=false}}offer();reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',offer));reg.update().catch(()=>{})});$('applyUpdate').onclick=()=>{if(waitingWorker&&confirm('Reload the songbook now?')){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});waitingWorker.postMessage('ACTIVATE')}}}
 
 function sectionCount(){$('sectionCount').textContent=sections($('songLyrics').value).length+' sections detected'}$('songLyrics').oninput=sectionCount;const shareURL='https://cftamil76-padi.github.io/christmas-carols/';$('shareOpen').onclick=()=>$('shareDialog').showModal();$('shareClose').onclick=()=>$('shareDialog').close();$('shareLink').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'CF Digital Songbook',url:shareURL});else{await navigator.clipboard.writeText(shareURL);alert('Link copied')}}catch(e){if(e.name!=='AbortError')prompt('Copy link',shareURL)}};$('shareQR').onclick=async()=>{try{let f=new File([await (await fetch('qr.png')).blob()],'CF-songbook-QR.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else alert('Use Save QR to share the image')}catch(e){if(e.name!=='AbortError')alert('Use Save QR to share the image')}};refresh();window.CF_BOOT_READY=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();report()});setInterval(()=>{report();draw()},15000);setInterval(draw,3000);
@@ -191,13 +191,23 @@ async function recoverConnection(manual=false){
  finally{recoveryRunning=false;draw()}
 }
 $('repairConnection').onclick=()=>recoverConnection(true);
-$('connectionDiagnostics').onclick=()=>prompt('Copy connection diagnostics',JSON.stringify({version:'8.2.4-sync',online:navigator.onLine,authenticated:!!auth?.currentUser,connected,ready,lastSession:lastSession?new Date(lastSession).toISOString():null,error:connectionError||null,serviceWorker:!!navigator.serviceWorker?.controller},null,2));
+$('connectionDiagnostics').onclick=()=>prompt('Copy connection diagnostics',JSON.stringify({version:'8.2.5',online:navigator.onLine,authenticated:!!auth?.currentUser,connected,ready,lastSession:lastSession?new Date(lastSession).toISOString():null,error:connectionError||null,serviceWorker:!!navigator.serviceWorker?.controller},null,2));
 setInterval(()=>{if(!document.hidden&&(!connected||!ready))recoverConnection()},15000);
+// A server read complements the realtime listener on resumed installed apps.
+let liveProbeBusy=false;
+async function probeLive(){
+ if(liveProbeBusy||document.hidden||!navigator.onLine||!db||!auth?.currentUser||!ready||!connected)return;
+ liveProbeBusy=true;const g=generation;
+ try{const snap=await deadline(D.get(D.ref(db,'session')),'Live session verification',9000);if(g!==generation)return;const value=snap.val();if(value&&Number(value.updated||0)>=Number(live.updated||0)){acceptSession(value);lastSession=Date.now();refresh()} }
+ catch(e){connectionError=e.code||e.message;recoverConnection(true)}
+ finally{liveProbeBusy=false}
+}
+setInterval(probeLive,20000);
 window.addEventListener('online',()=>{recoverConnection(true);draw()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!connected||!ready))recoverConnection()});window.addEventListener('offline',()=>{connected=false;draw()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!connected||!ready)recoverConnection(true);else probeLive();navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{})}});window.addEventListener('offline',()=>{connected=false;draw()});
 if('serviceWorker'in navigator&&location.protocol==='https:'){
  const originallyControlled=!!navigator.serviceWorker.controller;let reloading=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(originallyControlled&&!reloading){reloading=true;rememberLeader();location.reload()}});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
- window.addEventListener('pageshow',()=>navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{}));
+ window.addEventListener('pageshow',()=>{navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{});if(!connected||!ready)recoverConnection(true);else probeLive()});
 }
