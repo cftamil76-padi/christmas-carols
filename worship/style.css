@@ -71,3 +71,46 @@ header img{width:26px!important;height:26px!important;flex:none}
 #smartResults{min-height:0;overflow:auto}.screen{--ratio:1.333333}.desktop .monitor .screen{width:min(100%,calc((100cqh - 40px)*var(--ratio)));aspect-ratio:var(--ratio)}
 .screen .media-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 body.output{background:#000}.output .projection{margin:auto;max-width:100vw;max-height:100dvh}
+
+/* Device-local accessibility controls for pulpit / narrow tablets. */
+.pulpit{--reading-size:24px;--pulpit-ui-size:16px}
+.pulpit .reading-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;padding:2px 0 8px}
+.pulpit #tools .reading-tools button{display:inline-flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;font-size:var(--pulpit-ui-size);padding:6px 10px}
+.pulpit .reading-tools #textSettings{margin-left:auto}
+.pulpit #readingSizeLabel{font-size:var(--pulpit-ui-size);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pulpit .stanza,.pulpit .stanza-text,.pulpit .song-entry,.pulpit .song-entry span,.pulpit .queue-open span,.pulpit #songTitle,.pulpit .reading-sample{font-size:var(--reading-size);line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;word-break:normal}
+.pulpit .song-entry small,.pulpit .queue-open small{font-size:max(var(--pulpit-ui-size),calc(var(--reading-size)*.65));line-height:1.35}
+.pulpit .queue-open{padding:12px}
+.pulpit .stanza .tag,.pulpit .empty-queue,.pulpit #liveSongLabel,.pulpit header #status,.pulpit header a,.pulpit .queue-toolbar small,.pulpit #smartStatus,.pulpit .verses>small{font-size:var(--pulpit-ui-size);line-height:1.35}
+.pulpit .library-tabs button,.pulpit .control-row button,.pulpit .song-tools button,.pulpit .fixed-controls #returnLive,.pulpit #indexLive,.pulpit #clearQueue,.pulpit #manualBible,.pulpit input,.pulpit select,.pulpit dialog button,.pulpit dialog label,.pulpit dialog small{font-size:var(--pulpit-ui-size);line-height:1.25}
+.pulpit .library-tabs,.pulpit .control-row,.pulpit .song-tools{flex-wrap:wrap}
+.pulpit .library-tabs button,.pulpit .control-row button{min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.pulpit .song-tools button{white-space:normal;overflow-wrap:anywhere}
+.pulpit #pulpitTextDialog{width:min(92vw,440px);max-height:85dvh;overflow:auto;padding:16px}
+.pulpit #pulpitTextDialog input{width:100%;min-height:44px;accent-color:#79e5a1}
+.pulpit #pulpitTextDialog .reading-sample{border:1px solid #668274;border-radius:8px;padding:10px}
+.pulpit header strong{font-size:var(--pulpit-ui-size)}
+.pulpit .queue-actions button{font-size:var(--pulpit-ui-size)}
+.pulpit #songTitle{max-height:4.5em;overflow-y:auto}
+@media(max-width:420px){.pulpit .reading-tools{gap:4px;padding-bottom:4px}.pulpit #tools .reading-tools button{padding:5px 7px}.pulpit .reading-tools #textSettings{margin-left:auto}.pulpit .song-tools,.pulpit .fixed-controls{gap:4px}.pulpit .library,.pulpit .verses{padding:7px;gap:5px}}
+/* Reading controls keep pinch zoom available while preventing double-tap page zoom. */
+.pulpit .reading-tools{flex-wrap:nowrap;gap:8px}
+.pulpit .reading-tools label{font-size:var(--pulpit-ui-size);flex:none}
+.pulpit #readingSlider{flex:1;min-width:40px;width:auto;padding:0;min-height:44px;accent-color:#79e5a1;touch-action:manipulation}
+.pulpit #tools .reading-tools button{flex:none;touch-action:manipulation}
+.pulpit .reading-tools #textSettings{margin-left:0}
+.pulpit .stanza,.pulpit .song-entry,.pulpit .queue-open{touch-action:manipulation}
+.pulpit #smartRange{display:grid;gap:5px;flex:none}
+.pulpit #smartRange[hidden]{display:none}
+.pulpit #smartRange label{display:grid;gap:3px;font-size:var(--pulpit-ui-size)}
+.pulpit #smartRange select{width:100%;min-height:44px;color:inherit;background:#29463b;border:1px solid #668274;border-radius:8px}
+.pulpit #smartRange small{font-size:var(--pulpit-ui-size);line-height:1.25}
+.pulpit #smartResults .song-entry.selected{background:#344b39;border-color:#e5bc65}
+.pulpit #smartResults .song-entry small{margin:0 0 6px}
+.pulpit #smartResults .song-entry span{font-weight:500}
+@media(max-width:420px){.pulpit .reading-tools{gap:5px}.pulpit #tools .reading-tools button{font-size:14px}.pulpit #readingSizeLabel{font-size:14px}}
+.pulpit .songlist,.pulpit #cards{touch-action:pan-y pinch-zoom}
+.pulpit .reading-tools #textSettings{font-size:var(--pulpit-ui-size)!important}
+.pulpit .reading-tools #readingSizeLabel{font-size:var(--pulpit-ui-size)}
+.pulpit .reading-tools{flex-wrap:wrap}
+.pulpit #readingSlider{min-width:72px}

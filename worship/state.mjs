@@ -1,4 +1,4 @@
-import {queueChange} from './service.mjs?v=3.2';
+import {queueChange} from './service.mjs?v=3.3';
 export const empty={revision:0,songId:'',title:'',key:'',current:-1,next:-1,sections:[],source:'',blank:false};
 export const screenMode=s=>s.screenMode||(s.blank?'blank':'live');
 export const included=(song,i)=>Number.isInteger(i)&&i>=0&&i<(song?.sections?.length||0)&&song.included?.[i]!==false;
